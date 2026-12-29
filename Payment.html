@@ -1,1 +1,230 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050b20">
+<title>Continue to Results | Sai Nakshatra</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  padding: 25px 18px;
+  font-family: Georgia, serif;
+  color: white;
+  background:
+    radial-gradient(ellipse at top, #192d55, transparent 60%),
+    linear-gradient(145deg, #030817, #09132c, #05091b);
+}
+
+header {
+  max-width: 900px;
+  margin: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  color: #f0d18a;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.back {
+  color: #d5dff0;
+  text-decoration: none;
+  font: 14px Arial, sans-serif;
+}
+
+main {
+  max-width: 480px;
+  margin: 55px auto;
+  padding: 30px 22px;
+  text-align: center;
+  border: 1px solid #ffffff25;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #ffffff14, #ffffff05);
+  box-shadow: 0 15px 50px #0005;
+}
+
+.tag {
+  color: #e5c67d;
+  font: 11px Arial, sans-serif;
+  letter-spacing: 4px;
+}
+
+h1 {
+  color: #f0d18a;
+  font-size: 32px;
+  font-weight: normal;
+  margin: 20px 0;
+}
+
+p {
+  color: #c3cee0;
+  font: 14px/1.8 Arial, sans-serif;
+}
+
+.summary {
+  padding: 22px;
+  margin: 25px 0;
+  border: 1px solid #ffffff20;
+  border-radius: 15px;
+}
+
+.plan-name {
+  color: white;
+  font-size: 24px;
+  margin: 12px 0;
+}
+
+.price {
+  color: #f0d18a;
+  font: bold 36px Arial, sans-serif;
+}
+
+button {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 30px;
+  background: linear-gradient(100deg, #d4b36b, #f3dda1);
+  color: #09132c;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.message {
+  color: #f0d18a;
+  margin-top: 18px;
+  font: 13px/1.7 Arial, sans-serif;
+}
+
+footer {
+  color: #8495b2;
+  font: 12px/1.7 Arial, sans-serif;
+  margin-top: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">✦ Sai Nakshatra</div>
+  <a href="Plan.html" class="back">← Back to Plans</a>
+</header>
+
+<main>
+  <span class="tag">SAI NAKSHATRA</span>
+
+  <h1>Your Selected Plan</h1>
+
+  <p>Review your selected plan before continuing.</p>
+
+  <section class="summary">
+    <p>SELECTED PLAN</p>
+    <div class="plan-name" id="planName">Loading...</div>
+    <div class="price" id="planPrice">₹--</div>
+  </section>
+
+  <p>
+    Testing mode is enabled. No payment will be collected.
+    This does not activate a paid subscription.
+  </p>
+
+  <br>
+
+  <button id="continueBtn" disabled>
+    Loading Plan...
+  </button>
+
+  <div class="message" id="message"></div>
+
+  <footer>
+    Test mode only · No payment has been made or verified.
+  </footer>
+</main>
+
+<script>
+const validPlans = {
+  Starter: 1,
+  Explorer: 19,
+  Premium: 49,
+  Ultimate: 99
+};
+
+const planName = document.getElementById("planName");
+const planPrice = document.getElementById("planPrice");
+const continueBtn = document.getElementById("continueBtn");
+const message = document.getElementById("message");
+
+try {
+  const savedPlan = sessionStorage.getItem(
+    "saiNakshatraSelectedPlan"
+  );
+
+  if (!savedPlan) {
+    throw new Error("No selected plan found.");
+  }
+
+  const plan = JSON.parse(savedPlan);
+
+  if (
+    !plan ||
+    typeof plan.name !== "string" ||
+    !Object.prototype.hasOwnProperty.call(validPlans, plan.name) ||
+    Number(plan.price) !== validPlans[plan.name]
+  ) {
+    throw new Error("Invalid plan information.");
+  }
+
+  const selectedPlan = {
+    name: plan.name,
+    price: validPlans[plan.name]
+  };
+
+  planName.textContent = selectedPlan.name;
+  planPrice.textContent = "₹" + selectedPlan.price;
+
+  continueBtn.disabled = false;
+  continueBtn.textContent = "Continue to Results";
+
+  continueBtn.addEventListener("click", function() {
+    sessionStorage.setItem(
+      "saiNakshatraSelectedPlan",
+      JSON.stringify(selectedPlan)
+    );
+
+    window.location.href = "Result.html?demo=1";
+  });
+
+} catch (error) {
+  console.error(error);
+
+  planName.textContent = "Plan unavailable";
+  planPrice.textContent = "—";
+  continueBtn.textContent = "Go Back to Plans";
+  continueBtn.disabled = false;
+
+  continueBtn.addEventListener("click", function() {
+    window.location.href = "Plan.html";
+  });
+
+  message.textContent =
+    "Please select a valid plan before continuing.";
+}
+</script>
+
+</body>
+</html>
+
