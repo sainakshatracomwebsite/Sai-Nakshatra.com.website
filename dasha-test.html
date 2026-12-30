@@ -1,1 +1,65 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sai Nakshatra | Dasha Engine Test</title>
+  <style>
+    body {
+      background: #080f25;
+      color: white;
+      font-family: Arial, sans-serif;
+      padding: 24px;
+    }
+    button {
+      padding: 12px 20px;
+      border: 0;
+      border-radius: 8px;
+      background: #8b5cf6;
+      color: white;
+      font-weight: bold;
+    }
+    pre {
+      background: #111b35;
+      padding: 16px;
+      border-radius: 10px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Vimshottari Dasha Engine Test</h2>
+  <p>Testing our astrology calculator.</p>
+
+  <button onclick="runTest()">Run Dasha Test</button>
+
+  <pre id="output">Waiting for test...</pre>
+
+  <script src="./lib/astrology-calculator.js"></script>
+
+  <script>
+    function runTest() {
+      const output = document.getElementById("output");
+
+      try {
+        const result = window.calculateVimshottariDasha(
+          10,
+          "2005-01-01"
+        );
+
+        output.textContent =
+          JSON.stringify(result, null, 2);
+
+      } catch (error) {
+        output.textContent =
+          "ERROR: " + error.message;
+      }
+    }
+  </script>
+
+</body>
+</html>
+
