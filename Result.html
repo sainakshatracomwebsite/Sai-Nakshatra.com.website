@@ -987,16 +987,19 @@ $("generateBirthChartBtn")
 
 // WEEKLY HOROSCOPE
 
-  $("generateWeeklyBtn")
-    .addEventListener("click", function() {
-      generateReading({
-        button: this,
-        output: $("weeklyHoroscope"),
-        buttonText: "Generate Weekly Horoscope ✨",
-        message:
-          "Create a general, age-appropriate weekly horoscope based on the supplied verified astrology information. Clearly label traditional interpretations and avoid guaranteed predictions."
-      });
+$("generateWeeklyBtn")
+  .addEventListener("click", function() {
+
+    generateReading({
+      button: this,
+      output: $("weeklyHoroscope"),
+      buttonText: "Generate Weekly Horoscope ✨",
+      feature: "weekly",
+      message:
+        "Create a general, age-appropriate weekly horoscope based on the supplied verified astrology information. Clearly label traditional interpretations and avoid guaranteed predictions."
     });
+
+  });
 
 // TAROT
 
