@@ -1,10 +1,13 @@
-
 const {
   generateBirthChartReading,
   generatePersonalReading,
   generateWeeklyReflection,
   generateTarotReading
 } = require("../lib/ai-engine");
+
+const {
+  generateChatReply
+} = require("../lib/chat-engine");
 
 module.exports = async function handler(req, res) {
   const allowedOrigins = [
