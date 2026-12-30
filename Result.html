@@ -712,6 +712,7 @@ async function generateReading({
   output,
   buttonText,
   message,
+  feature = "personal",
   includeCalculation = true
 }) {
 
@@ -731,7 +732,8 @@ async function generateReading({
 
     const payload = {
       message: message,
-      birthDetails: birthDetails
+      birthDetails: birthDetails,
+      feature: feature
     };
 
     if (includeCalculation) {
