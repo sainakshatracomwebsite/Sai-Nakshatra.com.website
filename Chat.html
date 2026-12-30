@@ -1,1 +1,527 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050b20">
+<title>Conversation | Sai Nakshatra</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  padding: 20px 15px;
+  font-family: Arial, sans-serif;
+  color: white;
+  background:
+    radial-gradient(ellipse at top, #192d55, transparent 60%),
+    linear-gradient(145deg, #030817, #09132c, #05091b);
+}
+
+header {
+  max-width: 850px;
+  margin: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  color: #f0d18a;
+  font: bold 21px Georgia, serif;
+}
+
+.back {
+  color: #d5dff0;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+main {
+  max-width: 700px;
+  margin: 35px auto;
+}
+
+.top {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.top span {
+  color: #e5c67d;
+  font-size: 11px;
+  letter-spacing: 4px;
+}
+
+h1 {
+  color: #f0d18a;
+  font: normal 32px Georgia, serif;
+  margin: 13px 0;
+}
+
+.top p {
+  color: #b9c6dc;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.panel {
+  border: 1px solid #ffffff25;
+  border-radius: 20px;
+  overflow: hidden;
+  background: linear-gradient(145deg, #ffffff14, #ffffff05);
+  box-shadow: 0 15px 45px #0005;
+}
+
+.session {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 18px;
+  border-bottom: 1px solid #ffffff20;
+}
+
+.plan {
+  color: #f0d18a;
+  font-size: 14px;
+}
+
+.timer {
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+}
+
+.messages {
+  min-height: 330px;
+  max-height: 450px;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+.message {
+  max-width: 85%;
+  padding: 13px 15px;
+  margin-bottom: 14px;
+  border-radius: 13px;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.bot,
+.assistant {
+  background: #ffffff12;
+  border: 1px solid #ffffff18;
+  color: #e4eaf5;
+}
+
+.user {
+  margin-left: auto;
+  background: #263b60;
+  color: white;
+}
+
+.composer {
+  display: flex;
+  gap: 10px;
+  padding: 15px;
+  border-top: 1px solid #ffffff20;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #ffffff30;
+  border-radius: 25px;
+  background: #ffffff0b;
+  color: white;
+  font-size: 14px;
+  outline: none;
+}
+
+input:focus {
+  border-color: #e5c67d;
+}
+
+input::placeholder {
+  color: #8495b2;
+}
+
+button {
+  padding: 13px 20px;
+  border: none;
+  border-radius: 25px;
+  background: linear-gradient(100deg, #d4b36b, #f3dda1);
+  color: #09132c;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled,
+input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.notice {
+  padding: 14px 18px;
+  color: #b9c6dc;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.error {
+  color: #ffd0d0;
+  text-align: center;
+  padding: 25px;
+  line-height: 1.7;
+}
+
+footer {
+  color: #8495b2;
+  text-align: center;
+  font-size: 12px;
+  margin-top: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">✦ Sai Nakshatra</div>
+  <a href="Result.html" class="back">← Results</a>
+</header>
+
+<main>
+
+  <section class="top">
+    <span>YOUR COSMIC CONVERSATION</span>
+    <h1>Personal Guidance</h1>
+    <p>Explore your questions and discover new perspectives.</p>
+  </section>
+
+  <section class="panel">
+
+    <div class="session">
+      <div class="plan" id="planName">Loading plan...</div>
+      <div class="timer" id="timer">--:--</div>
+    </div>
+
+    <div class="messages" id="messages">
+      <div class="message bot">
+        Welcome to Sai Nakshatra! You can ask questions about astrology, Tarot, learning and general guidance.
+
+        Our current conversation engine uses programmed interpretation rules, not a generative AI model.
+      </div>
+    </div>
+
+    <form class="composer" id="chatForm">
+      <input
+        type="text"
+        id="messageInput"
+        placeholder="Write your message..."
+        maxlength="1000"
+        autocomplete="off"
+        required
+      >
+      <button type="submit" id="sendBtn">Send</button>
+    </form>
+
+    <p class="notice" id="status">
+      Sai Nakshatra Conversation Engine · Version 1.0
+    </p>
+
+  </section>
+
+  <footer>
+    Sai Nakshatra | Your Direction for Tomorrow
+  </footer>
+
+</main>
+
+<script>
+const API_URL =
+  "https://sai-nakshatracomwebsite.vercel.app/api/chat";
+
+const plans = {
+  Starter: { price: 1, minutes: 3 },
+  Explorer: { price: 19, minutes: 15 },
+  Premium: { price: 49, minutes: 30 },
+  Ultimate: { price: 99, minutes: 60 }
+};
+
+const planName = document.getElementById("planName");
+const timer = document.getElementById("timer");
+const messages = document.getElementById("messages");
+const chatForm = document.getElementById("chatForm");
+const messageInput = document.getElementById("messageInput");
+const sendBtn = document.getElementById("sendBtn");
+const status = document.getElementById("status");
+
+const HISTORY_KEY = "saiNakshatraChatHistory";
+const TIMER_KEY = "saiNakshatraChatExpiry";
+
+let remainingSeconds = 0;
+let expiryTime = 0;
+let timerInterval = null;
+
+function getHistory() {
+  try {
+    const history = JSON.parse(
+      localStorage.getItem(HISTORY_KEY) || "[]"
+    );
+
+    return Array.isArray(history) ? history : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveHistory(history) {
+  try {
+    localStorage.setItem(
+      HISTORY_KEY,
+      JSON.stringify(history.slice(-100))
+    );
+  } catch (error) {
+    console.error("History storage error:", error);
+  }
+}
+
+function addMessage(text, type) {
+  const bubble = document.createElement("div");
+
+  bubble.className = "message " + type;
+  bubble.textContent = text;
+
+  messages.appendChild(bubble);
+  messages.scrollTop = messages.scrollHeight;
+
+  const history = getHistory();
+
+  history.push({
+    text,
+    type,
+    timestamp: Date.now()
+  });
+
+  saveHistory(history);
+}
+
+function loadHistory() {
+  const history = getHistory();
+
+  history.forEach(item => {
+    if (
+      !item ||
+      typeof item.text !== "string" ||
+      !["user", "assistant", "bot"].includes(item.type)
+    ) {
+      return;
+    }
+
+    const bubble = document.createElement("div");
+    bubble.className = "message " + item.type;
+    bubble.textContent = item.text;
+
+    messages.appendChild(bubble);
+  });
+
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function buildConversationHistory() {
+  const history = getHistory();
+  const pairs = [];
+
+  let previousUserMessage = "";
+
+  history.slice(-24).forEach(item => {
+    if (item.type === "user") {
+      previousUserMessage = item.text;
+    } else if (
+      item.type === "assistant" &&
+      previousUserMessage
+    ) {
+      pairs.push({
+        message: previousUserMessage,
+        reply: item.text
+      });
+
+      previousUserMessage = "";
+    }
+  });
+
+  return pairs.slice(-12);
+}
+
+function updateTimer() {
+  const minutes = Math.floor(remainingSeconds / 60);
+  const seconds = remainingSeconds % 60;
+
+  timer.textContent =
+    String(minutes).padStart(2, "0") + ":" +
+    String(seconds).padStart(2, "0");
+}
+
+function endSession() {
+  remainingSeconds = 0;
+  clearInterval(timerInterval);
+
+  messageInput.disabled = true;
+  sendBtn.disabled = true;
+
+  status.textContent = "Your session has ended.";
+
+  sessionStorage.removeItem(TIMER_KEY);
+}
+
+function startSession() {
+  const selectedPlan = JSON.parse(
+    sessionStorage.getItem("saiNakshatraSelectedPlan") || "null"
+  );
+
+  if (
+    !selectedPlan ||
+    !plans[selectedPlan.name] ||
+    plans[selectedPlan.name].price !== selectedPlan.price
+  ) {
+    planName.textContent = "No valid plan selected";
+    timer.textContent = "--:--";
+    messageInput.disabled = true;
+    sendBtn.disabled = true;
+    status.textContent = "Please select a valid plan first.";
+    return;
+  }
+
+  const plan = plans[selectedPlan.name];
+
+  planName.textContent =
+    selectedPlan.name + " · ₹" + selectedPlan.price;
+
+  expiryTime = Number(
+    sessionStorage.getItem(TIMER_KEY)
+  );
+
+  if (!expiryTime || !Number.isFinite(expiryTime)) {
+    expiryTime = Date.now() + plan.minutes * 60 * 1000;
+
+    sessionStorage.setItem(
+      TIMER_KEY,
+      String(expiryTime)
+    );
+  }
+
+  function tickTimer() {
+    remainingSeconds = Math.max(
+      0,
+      Math.ceil((expiryTime - Date.now()) / 1000)
+    );
+
+    updateTimer();
+
+    if (remainingSeconds <= 0) {
+      endSession();
+    }
+  }
+
+  tickTimer();
+
+  if (remainingSeconds > 0) {
+    timerInterval = setInterval(tickTimer, 1000);
+  }
+}
+
+loadHistory();
+startSession();
+
+chatForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const text = messageInput.value.trim();
+
+  if (
+    !text ||
+    !plans[JSON.parse(
+      sessionStorage.getItem("saiNakshatraSelectedPlan") || "null"
+    )?.name] ||
+    remainingSeconds <= 0
+  ) {
+    return;
+  }
+
+  addMessage(text, "user");
+
+  messageInput.value = "";
+  messageInput.disabled = true;
+  sendBtn.disabled = true;
+
+  status.textContent = "Conversation engine is processing...";
+
+  try {
+    const conversationHistory = buildConversationHistory();
+
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        feature: "chat",
+        message: text,
+        conversationHistory
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Chat request failed."
+      );
+    }
+
+    if (
+      !data.success ||
+      typeof data.reply !== "string"
+    ) {
+      throw new Error("Invalid response from conversation engine.");
+    }
+
+    addMessage(data.reply, "assistant");
+
+    status.textContent =
+      "Conversation engine replied · " +
+      (data.engineVersion || "Version 1.0");
+
+  } catch (error) {
+    status.textContent =
+      "Connection error: " + error.message;
+
+  } finally {
+    if (remainingSeconds > 0) {
+      messageInput.disabled = false;
+      sendBtn.disabled = false;
+      messageInput.focus();
+    }
+  }
+});
+
+</script>
+
+</body>
+</html>
+
