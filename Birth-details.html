@@ -1,1 +1,451 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050b20">
+
+<title>Birth Details | Sai Nakshatra</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  padding: 25px 18px;
+  font-family: Georgia, serif;
+  color: white;
+  background:
+    radial-gradient(ellipse at top, #192d55, transparent 60%),
+    linear-gradient(145deg, #030817, #09132c, #05091b);
+}
+
+header {
+  max-width: 900px;
+  margin: auto;
+}
+
+.logo {
+  color: #f0d18a;
+  font-size: 23px;
+  font-weight: bold;
+}
+
+main {
+  max-width: 500px;
+  margin: 55px auto;
+  padding: 32px 24px;
+  border: 1px solid #ffffff25;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #ffffff14, #ffffff05);
+  box-shadow: 0 15px 50px #0005;
+}
+
+.heading {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.heading span {
+  color: #e5c67d;
+  font: 11px Arial, sans-serif;
+  letter-spacing: 4px;
+}
+
+h1 {
+  color: #f0d18a;
+  font-size: 32px;
+  font-weight: normal;
+  margin: 15px 0;
+}
+
+.heading p {
+  color: #b9c6dc;
+  font: 14px/1.7 Arial, sans-serif;
+}
+
+.field {
+  margin-bottom: 20px;
+}
+
+label {
+  display: block;
+  color: #e5c67d;
+  font: 13px Arial, sans-serif;
+  margin-bottom: 9px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #ffffff30;
+  border-radius: 10px;
+  background: #ffffff0b;
+  color: white;
+  font-size: 15px;
+  outline: none;
+}
+
+input:focus {
+  border-color: #e5c67d;
+}
+
+input::placeholder {
+  color: #8495b2;
+}
+
+input::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  filter: invert(1);
+}
+
+button {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 30px;
+  background: linear-gradient(100deg, #d4b36b, #f3dda1);
+  color: #09132c;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.message {
+  color: #f0d18a;
+  text-align: center;
+  font: 13px/1.7 Arial, sans-serif;
+  margin-top: 18px;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  color: #9eacc4;
+  font: 11px/1.6 Arial, sans-serif;
+  text-align: center;
+  margin-top: 20px;
+}
+
+@media(max-width:450px) {
+  main {
+    margin-top: 35px;
+    padding: 25px 18px;
+  }
+
+  h1 {
+    font-size: 29px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">✦ Sai Nakshatra</div>
+</header>
+
+<main>
+
+<section class="heading">
+  <span>YOUR COSMIC JOURNEY</span>
+  <h1>Birth Details</h1>
+  <p>Enter your birth information to continue your journey.</p>
+</section>
+
+<form id="birthForm">
+
+  <div class="field">
+    <label for="fullName">Full Name</label>
+    <input
+      type="text"
+      id="fullName"
+      placeholder="Enter your name"
+      maxlength="80"
+      autocomplete="name"
+      required
+    >
+  </div>
+
+  <div class="field">
+    <label for="birthDate">Date of Birth</label>
+    <input
+      type="date"
+      id="birthDate"
+      required
+    >
+  </div>
+
+  <div class="field">
+    <label for="birthTime">Time of Birth</label>
+    <input
+      type="time"
+      id="birthTime"
+      required
+    >
+  </div>
+
+  <div class="field">
+    <label for="birthPlace">Birthplace</label>
+    <input
+      type="text"
+      id="birthPlace"
+      placeholder="City, State, Country"
+      maxlength="120"
+      required
+    >
+  </div>
+
+  <button type="submit" id="continueBtn">
+    Continue ✨
+  </button>
+
+  <p class="message" id="message"></p>
+
+  <p class="note">
+    Demo version. Birth details are stored in this browser
+    tab for the current session. Avoid entering real personal
+    information until appropriate privacy and security
+    protections are in place.
+  </p>
+
+</form>
+
+</main>
+
+<script>
+
+// ======================================
+// CONFIGURATION
+// ======================================
+
+const API_BASE =
+  "https://sai-nakshatracomwebsite.vercel.app";
+
+const validPlans = {
+  Starter: 1,
+  Explorer: 19,
+  Premium: 49,
+  Ultimate: 99
+};
+
+// ======================================
+// ELEMENTS
+// ======================================
+
+const form = document.getElementById("birthForm");
+const message = document.getElementById("message");
+const continueBtn = document.getElementById("continueBtn");
+const birthDate = document.getElementById("birthDate");
+
+birthDate.max = new Date().toISOString().split("T")[0];
+
+// ======================================
+// SESSION STORAGE
+// ======================================
+
+function readSession(key) {
+  try {
+    const value = sessionStorage.getItem(key);
+    return value ? JSON.parse(value) : null;
+  } catch (error) {
+    console.error("Session storage error:", error);
+    return null;
+  }
+}
+
+// ======================================
+// PLAN VALIDATION
+// ======================================
+
+function validPlan(plan) {
+  return Boolean(
+    plan &&
+    typeof plan.name === "string" &&
+    Object.prototype.hasOwnProperty.call(validPlans, plan.name) &&
+    Number(plan.price) === validPlans[plan.name]
+  );
+}
+
+// ======================================
+// CHECK SELECTED PLAN
+// ======================================
+
+const selectedPlan =
+  readSession("saiNakshatraSelectedPlan");
+
+if (!validPlan(selectedPlan)) {
+
+  message.textContent =
+    "Your selected plan is missing or invalid. Returning to plan selection...";
+
+  continueBtn.disabled = true;
+
+  setTimeout(function() {
+    window.location.href = "Plan.html";
+  }, 1800);
+
+}
+
+// ======================================
+// BIRTH DETAILS SUBMISSION
+// ======================================
+
+form.addEventListener("submit", async function(event) {
+
+  event.preventDefault();
+
+  if (!validPlan(selectedPlan)) {
+    message.textContent =
+      "Please select a valid plan first.";
+    return;
+  }
+
+  const details = {
+    fullName:
+      document.getElementById("fullName").value.trim(),
+
+    birthDate:
+      birthDate.value,
+
+    birthTime:
+      document.getElementById("birthTime").value,
+
+    birthPlace:
+      document.getElementById("birthPlace").value.trim()
+  };
+
+  if (
+    !details.fullName ||
+    !details.birthDate ||
+    !details.birthTime ||
+    !details.birthPlace
+  ) {
+    message.textContent =
+      "Please complete all fields.";
+    return;
+  }
+
+  if (new Date(details.birthDate + "T00:00:00") > new Date()) {
+    message.textContent =
+      "Date of birth cannot be in the future.";
+    return;
+  }
+
+  continueBtn.disabled = true;
+  continueBtn.textContent = "Preparing Results...";
+  message.textContent = "Saving your birth profile...";
+
+  try {
+
+    // SAVE BIRTH DETAILS
+
+    sessionStorage.setItem(
+      "saiNakshatraBirthDetails",
+      JSON.stringify(details)
+    );
+
+    // REMOVE OLD CALCULATION
+
+    sessionStorage.removeItem(
+      "saiNakshatraCalculation"
+    );
+
+    // CALL CALCULATION API
+
+    try {
+
+      message.textContent =
+        "Calculating your birth profile...";
+
+      const response = await fetch(
+        API_BASE + "/api/calculate",
+        {
+          method: "POST",
+
+          headers: {
+            "Content-Type": "application/json"
+          },
+
+          body: JSON.stringify({
+            birthDate: details.birthDate,
+            birthTime: details.birthTime,
+            birthPlace: details.birthPlace
+          })
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.error ||
+          result.detail ||
+          "Calculation API failed."
+        );
+      }
+
+      if (result && result.success === true) {
+
+        sessionStorage.setItem(
+          "saiNakshatraCalculation",
+          JSON.stringify(result)
+        );
+
+      } else {
+
+        console.warn(
+          "Calculation response did not contain success:true",
+          result
+        );
+
+      }
+
+    } catch (calculationError) {
+
+      console.error(
+        "Calculation unavailable:",
+        calculationError
+      );
+
+      // Continue to Results even if calculation fails.
+
+    }
+
+    // GO TO RESULTS
+
+    message.textContent =
+      "Birth profile saved. Opening your results...";
+
+    window.location.href = "Result.html";
+
+  } catch (error) {
+
+    console.error("Birth details error:", error);
+
+    message.textContent =
+      "Unable to save details. Please try again.";
+
+    continueBtn.disabled = false;
+    continueBtn.textContent = "Continue ✨";
+
+  }
+
+});
+
+</script>
+
+</body>
+</html>
+
