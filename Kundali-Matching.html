@@ -198,72 +198,109 @@
   </main>
 
   <script>
-    const form = document.getElementById("matchingForm");
-    const button = document.getElementById("matchButton");
-    const result = document.getElementById("result");
-    const resultText = document.getElementById("resultText");
+  const form = document.getElementById("matchingForm");
+  const button = document.getElementById("matchButton");
+  const result = document.getElementById("result");
+  const resultText = document.getElementById("resultText");
 
-    form.addEventListener("submit", async function(event) {
-      event.preventDefault();
-
-      button.disabled = true;
-      button.textContent = "Preparing interpretation...";
-      result.style.display = "block";
-      resultText.textContent = "Please wait...";
-
-      const person1 = {
-        name: document.getElementById("name1").value.trim(),
-        birthDate: document.getElementById("date1").value,
-        birthTime: document.getElementById("time1").value,
-        birthPlace: document.getElementById("place1").value.trim()
-      };
-
-      const person2 = {
-        name: document.getElementById("name2").value.trim(),
-        birthDate: document.getElementById("date2").value,
-        birthTime: document.getElementById("time2").value,
-        birthPlace: document.getElementById("place2").value.trim()
-      };
-
-      try {
-        const response = await fetch(
-          "https://sai-nakshatracomwebsite.vercel.app/api/love-kundali",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-              feature: "kundali-matching",
-              message:
-                "Explain traditional Vedic astrology compatibility " +
-                "for these two people. Do not invent a Guna score. " +
-                "If verified chart calculations are missing, clearly " +
-                "explain that a reliable score cannot be calculated yet.",
-              birthDetails: person1,
-              partnerDetails: person2
-            })
-          }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.error || "The request failed.");
-        }
-
-        resultText.textContent = data.reply ||
-          "The AI returned an empty response.";
-      } catch (error) {
-        resultText.textContent =
-          "We couldn't generate the interpretation. " +
-          "Please try again later.\n\n" + error.message;
-      } finally {
-        button.disabled = false;
-        button.textContent = "Explore Compatibility ✨";
+  async function calculateChart(person) {
+    const response = await fetch(
+      "https://sai-nakshatracomwebsite.vercel.app/api/calculate",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          birthDate: person.birthDate,
+          birthTime: person.birthTime,
+          birthPlace: person.birthPlace
+        })
       }
-    });
-  </script>
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || data.success !== true) {
+      throw new Error(data.error || "Birth chart calculation failed.");
+    }
+
+    return data;
+  }
+
+  form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    button.disabled = true;
+    button.textContent = "Calculating both charts...";
+    result.style.display = "block";
+    resultText.textContent = "Please wait while we calculate both birth charts...";
+
+    const person1 = {
+      name: document.getElementById("name1").value.trim(),
+      birthDate: document.getElementById("date1").value,
+      birthTime: document.getElementById("time1").value,
+      birthPlace: document.getElementById("place1").value.trim()
+    };
+
+    const person2 = {
+      name: document.getElementById("name2").value.trim(),
+      birthDate: document.getElementById("date2").value,
+      birthTime: document.getElementById("time2").value,
+      birthPlace: document.getElementById("place2").value.trim()
+    };
+
+    try {
+      // Calculate both birth charts.
+      const [calculation, partnerCalculation] = await Promise.all([
+        calculateChart(person1),
+        calculateChart(person2)
+      ]);
+
+      // Send both verified calculations to the matching API.
+      button.textContent = "Preparing compatibility reading...";
+      resultText.textContent = "Both charts are ready. Preparing interpretation...";
+
+      const response = await fetch(
+        "https://sai-nakshatracomwebsite.vercel.app/api/love-kundali",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            feature: "kundali-matching",
+            message:
+              "Explain traditional Vedic astrology compatibility " +
+              "for these two people. Do not invent a Guna score. " +
+              "If a reliable score has not been calculated, say so clearly.",
+            birthDetails: person1,
+            partnerDetails: person2,
+            calculation: calculation,
+            partnerCalculation: partnerCalculation
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || data.success !== true) {
+        throw new Error(data.error || "The matching request failed.");
+      }
+
+      resultText.textContent = data.reply ||
+        "The interpretation was empty. Please try again.";
+
+    } catch (error) {
+      resultText.textContent =
+        "We couldn't generate the interpretation.\n\n" +
+        error.message;
+    } finally {
+      button.disabled = false;
+      button.textContent = "Explore Compatibility ✨";
+    }
+  });
+</script>
 </body>
   </html>
   
