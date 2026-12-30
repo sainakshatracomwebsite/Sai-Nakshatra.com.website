@@ -946,10 +946,11 @@ if (
     .addEventListener("click", function() {
 
       generateReading({
-        button: this,
-        output: $("personalHoroscope"),
-        buttonText: "Generate Personal Horoscope ✨",
-        message:
+  button: this,
+  output: $("personalHoroscope"),
+  buttonText: "Generate Personal Horoscope ✨",
+  feature: "personal",
+  message:
           "Create a personalized traditional astrology interpretation using the supplied birth details and any verified astrology placements. Discuss learning, career interests, family, personal growth and wellbeing. Do not invent planetary positions or guarantee future events. Clearly explain when information is general rather than chart-specific."
       });
 
