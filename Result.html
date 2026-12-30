@@ -958,17 +958,18 @@ if (
 
   // BIRTH CHART INTERPRETATION
 
-  $("generateBirthChartBtn")
-    .addEventListener("click", function() {
+$("generateBirthChartBtn")
+  .addEventListener("click", function() {
 
-      generateReading({
-        button: this,
-        output: $("birthChartReading"),
-        buttonText: "Generate Birth Chart ✨",
-        message:"Interpret the user's Vedic birth chart using the calculated planetary placements, Rashi, Nakshatra, Pada, Ascendant and houses. Explain the traditional interpretations in clear, age-appropriate language. Do not invent missing placements or make guaranteed predictions."
-      });
-
+    generateReading({
+      button: this,
+      output: $("birthChartReading"),
+      buttonText: "Generate Birth Chart ✨",
+      feature: "birth-chart",
+      message: "Interpret the user's Vedic birth chart using the calculated planetary placements, Rashi, Nakshatra, Pada, Ascendant and houses. Explain the traditional interpretations in clear, age-appropriate language. Do not invent missing placements or make guaranteed predictions."
     });
+
+  });
 
 // LOVE HOROSCOPE
 
