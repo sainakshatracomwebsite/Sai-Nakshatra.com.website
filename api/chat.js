@@ -41,7 +41,21 @@ module.exports = async function handler(req, res) {
     const feature = String(body.feature || "personal")
       .trim()
       .toLowerCase();
+if (feature === "chat") {
+  const result = generateChatReply(
+    body.message,
+    body.conversationHistory || []
+  );
 
+  return res.status(200).json({
+    success: true,
+    feature: "chat",
+    reply: result.reply,
+    topic: result.topic,
+    engine: result.engine,
+    engineVersion: result.engineVersion
+  });
+}
     // ======================================
     // TAROT READING
     // ======================================
